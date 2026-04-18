@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIE Sociology Moderator PRO</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Libre+Baskerville', serif; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #059669; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        
+        /* Premium Typography styles for the AI content */
+        .prose-guide b { color: #065f46; font-weight: 800; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em; }
+        .formula-step { border-left: 4px solid #10b981; padding-left: 1.5rem; margin-bottom: 1.5rem; background: #f0fdf4; padding-top: 0.75rem; padding-bottom: 0.75rem; border-radius: 0 0.75rem 0.75rem 0; }
+        .model-answer-box { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 1.5rem; padding: 2rem; position: relative; margin-top: 3rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .model-answer-box::before { content: "MODEL PROSE ANSWER"; position: absolute; top: -12px; left: 24px; background: #10b981; color: white; padding: 2px 12px; border-radius: 6px; font-size: 0.65rem; font-weight: 900; letter-spacing: 0.1em; }
+    </style>
+</head>
+<body class="bg-[#fcfcfc] text-slate-900 pb-24">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white relative border-b-4 border-emerald-600 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-5">
+                <div class="bg-emerald-500 p-3 rounded-2xl shadow-lg rotate-3">
+                    <i data-lucide="book-open" class="w-9 h-9 text-slate-950"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black tracking-tighter">MODERATOR<span class="text-emerald-500">PRO</span></h1>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <p class="text-emerald-400 text-[10px] font-black uppercase tracking-[0.2em]">CIE Sociology 9699</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex flex-col items-end mr-2">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Authorized Session</span>
+                    <span class="text-xs font-mono text-emerald-400">STATUS: ACTIVE</span>
+                </div>
+                <div class="bg-slate-800 border border-slate-700 p-2 rounded-xl">
+                    <i data-lucide="award" class="w-6 h-6 text-emerald-500"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 mt-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            
+            <!-- Sidebar Filters -->
+            <aside class="lg:col-span-4 xl:col-span-3 space-y-8">
+                <div class="bg-white rounded-[2rem] shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-100 px-8 py-5 flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4 text-emerald-500"></i>
+                        <h3 class="font-black text-slate-900 uppercase text-xs tracking-widest">Select Component</h3>
+                    </div>
+                    
+                    <div class="p-8 space-y-6">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block ml-1">Year</label>
+                            <select id="yearSelect" class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 font-bold text-slate-700 focus:border-emerald-500 outline-none transition-all appearance-none cursor-pointer">
+                                <option value="">Loading Years...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block ml-1">Series</label>
+                            <select id="monthSelect" disabled class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 font-bold text-slate-700 focus:border-emerald-500 outline-none transition-all appearance-none cursor-pointer disabled:opacity-30 disabled:grayscale">
+                                <option value="">Choose Series...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block ml-1">Paper</label>
+                            <select id="paperSelect" disabled class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 font-bold text-slate-700 focus:border-emerald-500 outline-none transition-all appearance-none cursor-pointer disabled:opacity-30 disabled:grayscale">
+                                <option value="">Choose Paper...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block ml-1">Question</label>
+                            <select id="questionSelect" disabled class="w-full bg-emerald-50 border-2 border-emerald-100 rounded-2xl px-5 py-4 font-black text-emerald-900 focus:border-emerald-500 outline-none transition-all appearance-none cursor-pointer disabled:opacity-30 disabled:grayscale">
+                                <option value="">Select Question</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Debug/Error Info -->
+                <div id="statusInfo" class="p-4 bg-slate-100 rounded-2xl text-[10px] font-mono text-slate-500 flex flex-col gap-1">
+                    <div class="flex justify-between"><span>DB Connection:</span> <span id="dbStatus">Pending...</span></div>
+                    <div class="flex justify-between"><span>Questions Found:</span> <span id="dbCount">0</span></div>
+                </div>
+
+                <div id="errorBox" class="hidden bg-red-50 border-2 border-red-100 p-6 rounded-3xl flex gap-4 items-start">
+                    <i data-lucide="alert-circle" class="w-6 h-6 text-red-500 shrink-0"></i>
+                    <div>
+                        <h4 class="font-black text-red-800 text-xs uppercase tracking-tighter">System Alert</h4>
+                        <p id="errorMessage" class="text-xs text-red-700 leading-tight mt-1 font-medium"></p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Question Viewport -->
+            <section class="lg:col-span-8 xl:col-span-9 space-y-10">
+                <!-- Empty State -->
+                <div id="emptyState" class="bg-white/40 backdrop-blur-xl border-4 border-dashed border-slate-200 rounded-[3rem] p-20 flex flex-col items-center justify-center text-center">
+                    <div class="bg-slate-100 p-8 rounded-full mb-8">
+                        <i data-lucide="file-text" class="w-16 h-16 text-slate-300"></i>
+                    </div>
+                    <h3 class="text-3xl font-black text-slate-400 tracking-tight uppercase">Desk Standby</h3>
+                    <p class="text-slate-400 mt-4 max-w-sm text-lg font-medium">Select a syllabus component to initiate question moderation.</p>
+                </div>
+
+                <!-- Content Area -->
+                <div id="contentArea" class="hidden space-y-10 animate-fade-in">
+                    <!-- Exam Script Visualizer -->
+                    <div class="bg-white rounded-lg shadow-2xl border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-50 border-b border-slate-100 px-10 py-6 flex flex-col sm:flex-row justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-widest gap-4">
+                            <div class="flex gap-4">
+                                <span id="refBadge" class="bg-white px-3 py-1 border border-slate-200 rounded text-slate-500">REF: --</span>
+                                <span class="bg-slate-900 text-white px-3 py-1 rounded">CIE 9699</span>
+                            </div>
+                            <div class="flex gap-4">
+                                <span id="seriesLabel">SERIES: --</span>
+                                <span class="text-emerald-600">Strict Moderation Active</span>
+                            </div>
+                        </div>
+
+                        <div class="p-12 md:p-20 relative">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-slate-100"></div>
+                            <div id="questionText" class="font-serif text-3xl md:text-5xl leading-[1.3] text-slate-800 tracking-tight mb-12">
+                                <span class="font-sans font-black text-emerald-500 mr-8 select-none">Q.</span>
+                                [Question Content Placeholder]
+                            </div>
+                            <div class="flex justify-end mt-20">
+                                <div id="marksBadge" class="border-4 border-slate-900 px-8 py-3 font-serif font-black text-4xl shadow-[8px_8px_0px_#10b981]">
+                                    [--]
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+                            <p class="text-slate-400 text-sm font-medium">Generate marking criteria using approved theorists list.</p>
+                            <button id="generateBtn" class="group bg-emerald-500 text-slate-950 px-12 py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-emerald-400 hover:-translate-y-1 active:translate-y-0 transition-all flex items-center gap-4 shadow-xl shadow-emerald-500/20">
+                                <i data-lucide="sparkles" class="w-5 h-5 group-hover:scale-125 transition-transform"></i>
+                                <span>Generate Answer Guide</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI Result Container -->
+                    <div id="aiContainer" class="hidden bg-white rounded-3xl shadow-2xl border-2 border-emerald-500/20 overflow-hidden animate-fade-in">
+                        <div class="bg-slate-900 px-10 py-6 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <i data-lucide="sparkles" class="w-6 h-6 text-emerald-500"></i>
+                                <h3 class="text-white font-black tracking-widest uppercase text-sm">Official Mark Scheme Outline</h3>
+                            </div>
+                            <button onclick="window.print()" class="p-2 bg-slate-800 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-white transition-colors">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        
+                        <div id="aiContent" class="p-12 md:p-16 text-slate-700 font-sans leading-relaxed text-lg space-y-6 prose-guide">
+                            <!-- Guide and Model Answer injected here -->
+                        </div>
+
+                        <div class="bg-emerald-50/50 p-8 border-t border-emerald-100 flex items-center justify-center">
+                            <div class="flex items-center gap-4 text-emerald-800 text-[10px] font-black uppercase tracking-[0.3em]">
+                                <span class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-emerald-500"></div> THEORIST VALIDATED</span>
+                                <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+                                <span class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-emerald-500"></div> CAMBRIDGE FORMULA V5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Global Status Footer -->
+    <footer class="fixed bottom-0 w-full bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 py-4 px-8 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-[10px] font-black text-slate-500 uppercase tracking-widest gap-4">
+            <div class="flex items-center gap-6">
+                <span class="flex items-center gap-2"><div class="h-1.5 w-1.5 rounded-full bg-emerald-500"></div> CIE MODERATOR ACTIVE</span>
+                <span id="apiVersion" class="opacity-40 font-mono tracking-tighter">API: GEMINI-2.5-FLASH</span>
+            </div>
+            <div class="flex items-center gap-8">
+                <span class="hidden md:block">Theorist Repository: Verified</span>
+                <span>© 2024 Cambridge Exam Solutions</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        // --- Configuration ---
+        const SUPABASE_URL = "https://jdgymspeyzjcbvuxobyr.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkZ3ltc3BleXpqY2J2dXhvYnlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MjY3ODgsImV4cCI6MjA5MjEwMjc4OH0.ekRQoi_uhHAy_J3mKeLaGUQCvcKdEVwkQfoRP8Z8H1c";
+        const apiKey = ""; // Environment provided
+
+        const APPROVED_THEORISTS = "Benedict Anderson, Robert Merton, Erving Goffman, George Herbert Mead, Charles Horton Cooley, Edward Wilson, Talcott Parsons, Peter Berger, Thomas Luckmann, James Potter, Greg Philo, Émile Durkheim, Karl Marx, Harold Garfinkel, Alfred Schutz, Dennis Wrong, Anthony Giddens, Máire Dugan, Stephen Lukes, Max Weber, Michel Foucault, Walter Miller, Paul Hodkinson, Rosemary Crompton, Rachel Brooks, Mike Savage, Fiona Devine, Robert Connell, Hilary Lips, Terrie Schauer, Stephen Frosh, Ann Phoenix, Ann Oakley, Deborah Chambers, Sarah Evans, Pilar Ossorio, Andreas Wimmer, Philippe Ariès, John Hood-Williams, Shmuel Eisenstadt, Ben Rampton, Sundeep Johal, Stuart Hall, Gillian Peele, John Benyon, Sudhir Venkatesh, Diana Meehan, Mike Page, George Peter Murdock, Steven Horwitz, William Goode, Janet Finch, Michael Anderson, Eli Zaretsky, Pierre Bourdieu, Elizabeth Silva, Rosalind Edwards, Robert Putnam, Don Cohen, Larry Prusak, Shulamith Firestone, Betty Friedan, Kate Millett, Jean Duncombe, Dennis Marsden, Irene Bruegel, Caroline Gattrell, Graham Allan, Graham Crow, Sheila Hawker, Kath Weston, Marjorie DeVault, Annette Lareau, Diane Reay, Julia Brannen, Maxine Eichner, Bren Neale, Judith Stacey, David Elkins, Peter Willmott, Michael Young, David Morgan, Jan Pahl, Bronislaw Malinowski, Neil Postman, Sue Palmer, Christina Victor, Tobias Hecht, Carol Martin, Diane Ruble, Warren Hatcher, Louise Vinter, Rachel Williams, Kingsley Davis, Wilbert Moore, Melvin Tumin, Herbert Bowles, Samuel Gintis, Paul Willis, Peter Saunders, Richard Breen, Alan Aldridge, Clyde Chitty, Howard Gardner, James Flynn, James Douglas, John Westergaard, Henrietta Resler, Basil Bernstein, Robin Nash, Nell Keddie, David Hargreaves, Peter Woods, Mairtin Mac an Ghaill, David Gillborn, Tony Sewell, Heidi Safia Mirza, Farzana Shain, Sue Lees, Shane Blackman, Carolyn Jackson, Jan Aart Scholte, Jean Baudrillard, Arjun Appadurai, Marshall McLuhan, Manuel Castells, Immanuel Wallerstein, Arlie Russell Hochschild, Walden Bello, Ulrich Beck, Evelyne Hong, Naomi Klein, Walter Rostow, Gerard Chaliand, John Urry, Misha Glenny, Rob White, Brian Dutton, John Kenneth Galbraith, Graham Murdock, Peter Golding, Noam Chomsky, Edward S. Herman, Nick Davies, Johan Galtung, Mari Holmboe Ruge, Steve Chibnall, Stanley Cohen, Theodor Adorno, Max Horkheimer, Albert Bandura, William Belson, Elihu Katz, Paul Lazarsfeld, Dennis McQuail, George Gerbner, David Gauntlett, Janet Staiger, Leslie Wilkins, Ben Bagdikian, Nicholas Negroponte, Don Tapscott, Anthony Williams, Donna Haraway, Laura Mulvey, Meredith McGuire, Robert Bellah, Antonio Gramsci, Richard Henry Tawney, Amintore Fanfani, Jacob Viner, Thomas Bruneau, William Hewitt, Ali Azad, Steve Bruce, Bryan Wilson, David Martin, Rodney Stark, William Bainbridge, Pippa Norris, Ronald Inglehart, Grace Davie, Douglas Cowan, George Chryssides, Roy Wallis, Paul Heelas, Linda Woodhead, Zygmunt Bauman, Gita Sahgal, Nira Yuval-Davis, Mary Daly, Abby Day, Jean François Lyotard, Auguste Comte, Harriet Martineau, Louis Althusser.";
+
+        // --- State Management ---
+        let allQuestions = [];
+        let selectedQuestion = null;
+        let supabaseClient = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            initSupabase();
+            await fetchQuestions();
+        });
+
+        function initSupabase() {
+            try {
+                if (typeof supabase !== 'undefined') {
+                    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                    document.getElementById('dbStatus').textContent = "Connected";
+                    document.getElementById('dbStatus').className = "text-emerald-500 font-bold";
+                }
+            } catch (err) {
+                showError("Supabase init error.");
+            }
+        }
+
+        async function fetchQuestions() {
+            try {
+                if (!supabaseClient) return;
+                const { data, error } = await supabaseClient.from('questions').select('*');
+                if (error) throw error;
+                allQuestions = (data || []).map(q => ({
+                    id: String(q.id || q.ID || Math.random()),
+                    year: q.year || q.Year || 0,
+                    month: q.month || q.Month || "Unknown",
+                    paper: q.paper || q.Paper || "Unknown",
+                    marks: q.marks || q.Marks || 0,
+                    content: q.content || q.question || q.Question || q.Content || "No question text found."
+                }));
+                document.getElementById('dbCount').textContent = allQuestions.length;
+                if (allQuestions.length > 0) populateYearDropdown();
+            } catch (err) {
+                showError("DB connection failed.");
+            }
+        }
+
+        function populateYearDropdown() {
+            const yearSelect = document.getElementById('yearSelect');
+            resetSelect(yearSelect, "Select Year...");
+            const years = [...new Set(allQuestions.map(q => q.year))].filter(y => y).sort((a,b) => b - a);
+            years.forEach(year => {
+                const opt = document.createElement('option');
+                opt.value = year; opt.textContent = year;
+                yearSelect.appendChild(opt);
+            });
+            yearSelect.disabled = false;
+            yearSelect.addEventListener('change', handleYearChange);
+        }
+
+        function handleYearChange(e) {
+            const year = e.target.value;
+            const monthSelect = document.getElementById('monthSelect');
+            const paperSelect = document.getElementById('paperSelect');
+            const qSelect = document.getElementById('questionSelect');
+            resetSelect(monthSelect, "Choose Series..."); resetSelect(paperSelect, "Choose Paper..."); resetSelect(qSelect, "Select Question...");
+            if (!year) { disableSelects([monthSelect, paperSelect, qSelect]); hideContent(); return; }
+            const filtered = allQuestions.filter(q => String(q.year) === String(year));
+            const months = [...new Set(filtered.map(q => q.month))].sort();
+            months.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m; opt.textContent = m;
+                monthSelect.appendChild(opt);
+            });
+            monthSelect.disabled = false;
+            monthSelect.addEventListener('change', handleMonthChange);
+        }
+
+        function handleMonthChange(e) {
+            const month = e.target.value;
+            const year = document.getElementById('yearSelect').value;
+            const paperSelect = document.getElementById('paperSelect');
+            const qSelect = document.getElementById('questionSelect');
+            resetSelect(paperSelect, "Choose Paper..."); resetSelect(qSelect, "Select Question...");
+            if (!month) { disableSelects([paperSelect, qSelect]); return; }
+            const filtered = allQuestions.filter(q => String(q.year) === String(year) && q.month === month);
+            const papers = [...new Set(filtered.map(q => q.paper))].sort();
+            papers.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p; opt.textContent = "Paper " + p;
+                paperSelect.appendChild(opt);
+            });
+            paperSelect.disabled = false;
+            paperSelect.addEventListener('change', handlePaperChange);
+        }
+
+        function handlePaperChange(e) {
+            const paper = e.target.value;
+            const month = document.getElementById('monthSelect').value;
+            const year = document.getElementById('yearSelect').value;
+            const qSelect = document.getElementById('questionSelect');
+            resetSelect(qSelect, "Select Question...");
+            if (!paper) { disableSelects([qSelect]); return; }
+            const filtered = allQuestions.filter(q => String(q.year) === String(year) && q.month === month && String(q.paper) === String(paper));
+            filtered.forEach((q, idx) => {
+                const opt = document.createElement('option');
+                opt.value = q.id; opt.textContent = `Q${idx + 1} (${q.marks} Marks)`;
+                qSelect.appendChild(opt);
+            });
+            qSelect.disabled = false;
+            qSelect.addEventListener('change', handleQuestionSelection);
+        }
+
+        function handleQuestionSelection(e) {
+            const qId = e.target.value;
+            if (!qId) { selectedQuestion = null; hideContent(); return; }
+            selectedQuestion = allQuestions.find(q => String(q.id) === String(qId));
+            if (selectedQuestion) displayQuestion(); else hideContent();
+        }
+
+        function displayQuestion() {
+            if (!selectedQuestion) return;
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('contentArea').classList.remove('hidden');
+            document.getElementById('aiContainer').classList.add('hidden');
+            document.getElementById('refBadge').textContent = "REF: " + (selectedQuestion.id || '--');
+            document.getElementById('seriesLabel').textContent = `SERIES: ${selectedQuestion.month || '--'} ${selectedQuestion.year || '--'}`;
+            document.getElementById('questionText').innerHTML = `<span class="font-sans font-black text-emerald-500 mr-8 select-none">Q.</span>${selectedQuestion.content || 'Content not found.'}`;
+            document.getElementById('marksBadge').textContent = `[${selectedQuestion.marks || '--'}]`;
+        }
+
+        function hideContent() {
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('contentArea').classList.add('hidden');
+        }
+
+        function resetSelect(el, defaultText) {
+            if (!el) return; el.innerHTML = `<option value="">${defaultText}</option>`; el.disabled = true;
+        }
+
+        function disableSelects(els) { els.forEach(el => { if (el) el.disabled = true; }); }
+
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            if (box) { document.getElementById('errorMessage').textContent = msg; box.classList.remove('hidden'); }
+        }
+
+        // --- AI Logic Update ---
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            if (!selectedQuestion) return;
+            const btn = document.getElementById('generateBtn');
+            const aiContainer = document.getElementById('aiContainer');
+            const aiContent = document.getElementById('aiContent');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Synthesizing Answer...</span>`;
+            lucide.createIcons();
+
+            const systemPrompt = `Act as a senior sociology exam moderator. You must provide a response in TWO distinct parts:
+
+Part 1: FORMULAIC MODERATOR GUIDE. Outline the answer using ultra-short, keyword-based bullet points. Strictly map every point to the 4-step Cambridge formula: 
+0. Define terms in question.
+1. Identify point.
+2. Explain point.
+3. Example (Sociologist Name + 3-word memory trigger).
+4. Develop (Evaluation/Juxtaposition).
+STRICTLY ONLY use theorists from the approved list provided.
+
+Part 2: MODEL PROSE ANSWER. Following the guide, provide a full, high-level academic model answer in well-structured paragraphs. Use sophisticated sociological terminology and fluent evaluation.
+
+Approved Syllabus Theorists:
+${APPROVED_THEORISTS}`;
+
+            const userQuery = `Generate the Moderator Guide and Model Prose Answer for:
+            Question: ${selectedQuestion.content}
+            Marks: ${selectedQuestion.marks}`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
+                
+                // Split logic: Find where the prose answer begins (usually a header like "Model Answer" or "Part 2")
+                const parts = text.split(/Part 2:|Model Prose Answer:|Model Answer:/i);
+                const guideText = parts[0];
+                const proseText = parts[1] || "";
+
+                let formattedHTML = "";
+
+                // Format Guide (Part 1)
+                formattedHTML += guideText.split('\n').map(line => {
+                    if (!line.trim()) return '';
+                    const isStep = line.includes('Step') || line.match(/^[0-9]\./) || line.includes('Formula:');
+                    if (isStep) {
+                        return `<div class="formula-step font-black text-slate-900"><b>${line}</b></div>`;
+                    }
+                    return `<div class="pl-12 py-1 font-medium text-slate-600 border-l-2 border-slate-100 ml-1"> &bull; ${line.replace(/^\*|-/, '').trim()}</div>`;
+                }).join('');
+
+                // Format Prose (Part 2)
+                if (proseText) {
+                    formattedHTML += `
+                        <div class="model-answer-box animate-fade-in shadow-emerald-500/10">
+                            <div class="font-serif text-xl leading-relaxed text-slate-800 space-y-4">
+                                ${proseText.split('\n\n').map(p => `<p>${p.trim()}</p>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                aiContent.innerHTML = formattedHTML;
+                aiContainer.classList.remove('hidden');
+                aiContainer.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (err) {
+                aiContent.innerHTML = `<p class="text-red-500">Generation error. Check API configuration.</p>`;
+                aiContainer.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5"></i><span>Generate Answer Guide</span>`;
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
